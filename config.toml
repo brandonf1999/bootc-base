@@ -1,0 +1,7 @@
+[[customizations.user]]
+name = "admin"
+groups = ["wheel"]
+key = "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAII39+v6HXygCfPpey338v8zhLWE8AuE4Z3/YGoGKLS9sAAAABHNzaDo= ssh:"
+password = "$6$z/eXkd5i8vLkaXfq$Qzu/I9cSEI1SBMHODbiYho5AOARiUau5qcAWDGba6LzYH7s9vfjQRD1/x8z3yGzvw9XrTRmhiIWgjYTb.Jzqt."
+
+

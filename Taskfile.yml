@@ -1,0 +1,37 @@
+version: '3'
+
+vars:
+  IMAGE: '{{default "registry.foos.net/bootc-webserver:latest" .IMAGE}}'
+  ARTIFACT_DIR: '{{default "./artifacts" .ARTIFACT_DIR}}'
+  QCOW_NAME: '{{default "bootc-webserver.qcow2" .QCOW_NAME}}'
+  QCOW_PATH: '{{.ARTIFACT_DIR}}/{{.QCOW_NAME}}'
+  VM_NAME: '{{default "bootc-webserver" .VM_NAME}}'
+
+tasks:
+  build-image:
+    desc: Build the bootc container image with buildah
+    cmds:
+      - buildah build -t {{.IMAGE}} -f Containerfile .
+
+  push:
+    desc: Push image to registry server
+    cmds:
+      - buildah push  {{.IMAGE}}
+
+  qcow-image:
+    desc: Produce a bootc qcow2 disk from the container image
+    deps:
+      - build-image
+    cmds:
+      - mkdir -p {{.ARTIFACT_DIR}}
+      - podman run --rm -it --privileged --pull=newer --security-opt label=type:unconfined_t -v ./config.toml:/config.toml:ro -v /var/lib/containers/storage:/var/lib/containers/storage -v {{.ARTIFACT_DIR}}:/output quay.io/centos-bootc/bootc-image-builder:latest --type qcow2 --use-librepo=true {{.IMAGE}}
+
+  iso-image:
+    desc: Produce a bootc iso install disk from the container image
+    deps:
+      - build-image
+    cmds:
+      - mkdir -p {{.ARTIFACT_DIR}}
+      - podman run --rm -it --privileged --pull=newer  --security-opt label=type:unconfined_t -v ./config.toml:/config.toml:ro -v /var/lib/containers/storage:/var/lib/containers/storage -v {{.ARTIFACT_DIR}}:/output quay.io/centos-bootc/bootc-image-builder:latest --type anaconda-iso --progress=verbose --use-librepo=true {{.IMAGE}}
+
+
